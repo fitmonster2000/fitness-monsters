@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fitness Monsters</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FitMonsters">
+<meta name="theme-color" content="#141a33">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Fitness%20Monsters%22%2C%22short_name%22%3A%22FitMonsters%22%2C%22display%22%3A%22standalone%22%2C%22start_url%22%3A%22.%22%2C%22background_color%22%3A%22%23141a33%22%2C%22theme_color%22%3A%22%23141a33%22%7D">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23141a33'/%3E%3Cellipse cx='90' cy='98' rx='52' ry='62' fill='%23ffd98a'/%3E%3Cpath d='M60 70l12 14 18-18 18 18 12-14' stroke='%23e8a33d' stroke-width='6' fill='none'/%3E%3Ccircle cx='74' cy='104' r='7' fill='%23222'/%3E%3Ccircle cx='106' cy='104' r='7' fill='%23222'/%3E%3Cpath d='M80 124q10 8 20 0' stroke='%23222' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#141a33;--card:#1f2750;--card2:#283267;--txt:#f2f4ff;--mut:#a3acd6;--acc:#6ee7c8;--acc2:#ffd166;--bad:#ff7b7b;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;font-size:16px}
+body{padding:calc(var(--safe-t) + 12px) 14px calc(84px + var(--safe-b));max-width:480px;margin:0 auto;min-height:100vh}
+h1{font-size:22px;margin:4px 0 10px}
+h2{font-size:17px;margin:0 0 8px}
+.card{background:var(--card);border-radius:18px;padding:14px;margin:0 0 12px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.mut{color:var(--mut);font-size:13px}
+.small{font-size:12px}
+button{font:inherit;border:0;border-radius:12px;padding:11px 14px;background:var(--acc);color:#0c2230;font-weight:700;cursor:pointer}
+button.sec{background:var(--card2);color:var(--txt)}
+button.warn{background:var(--bad);color:#300}
+button:disabled{opacity:.45}
+button.full{width:100%}
+input,select,textarea{font:inherit;background:#121833;color:var(--txt);border:1px solid #3a4585;border-radius:10px;padding:9px 10px;width:100%}
+textarea{min-height:70px;font-size:13px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#10152b;border-top:1px solid #2a3366;display:flex;padding:6px 6px calc(6px + var(--safe-b));z-index:20}
+.tabs button{flex:1;background:transparent;color:var(--mut);font-size:12px;padding:6px 2px;border-radius:10px;font-weight:600}
+.tabs button.on{color:var(--acc);background:#1c2448}
+.tabs .ico{display:block;font-size:20px;line-height:22px}
+.stage{display:flex;flex-direction:column;align-items:center;padding:6px 0 2px}
+.mon{width:210px;height:210px}
+.mon.bob svg{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.mon.tired svg{filter:saturate(.55) brightness(.9)}
+.name{font-size:22px;font-weight:800;margin-top:2px}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#2e3870;margin:2px}
+.pill.swift{background:#1f6f8b}.pill.power{background:#9b3d3d}.pill.balance{background:#3f7d4e}.pill.radiant{background:#8a6d1f}.pill.grumpy{background:#555a70}
+.bar{height:10px;background:#121833;border-radius:6px;overflow:hidden;margin:4px 0 8px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#7fb4ff);border-radius:6px}
+.bar.mood>i{background:linear-gradient(90deg,#ff9f6e,#ffd166)}
+.bar.hp>i{background:linear-gradient(90deg,#ff6b6b,#ffb86b)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.stats div{background:#161d3d;border-radius:10px;padding:6px 2px}
+.stats b{display:block;font-size:17px}
+.stats span{font-size:11px;color:var(--mut)}
+.foods{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.foods div{background:#161d3d;border-radius:12px;padding:8px 2px}
+.foods b{display:block;font-size:18px}
+.slots{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.slot{flex:0 0 96px;background:#161d3d;border-radius:14px;padding:6px;text-align:center;border:2px solid transparent;font-size:12px}
+.slot.on{border-color:var(--acc)}
+.slot svg{width:64px;height:64px}
+.slot.locked{opacity:.6}
+.log div.item,.hist div.item{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #2a3366;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 4px;border-bottom:1px solid #2a3366;text-align:left}
+td.r,th.r{text-align:right}
+tr.me td{color:var(--acc);font-weight:700}
+.seg{display:flex;background:#121833;border-radius:12px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;background:transparent;color:var(--mut);padding:8px}
+.seg button.on{background:var(--card2);color:var(--txt)}
+.arena{display:flex;justify-content:space-around;align-items:flex-end}
+.arena .side{width:46%;text-align:center}
+.arena svg{width:120px;height:120px}
+.blog{background:#121833;border-radius:12px;padding:8px 10px;max-height:190px;overflow-y:auto;font-size:13px;margin-top:10px}
+.blog div{padding:2px 0}
+.toast{position:fixed;left:14px;right:14px;top:calc(var(--safe-t) + 10px);z-index:50;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast div{background:#0b2f2a;border:1px solid var(--acc);color:#eafff8;padding:10px 12px;border-radius:12px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.toast div.bad{background:#3a1620;border-color:var(--bad)}
+.modal{position:fixed;inset:0;background:rgba(5,8,20,.8);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal .box{background:var(--card);border-radius:22px;padding:18px;max-width:380px;width:100%;text-align:center;max-height:90vh;overflow:auto}
+.evo svg{width:150px;height:150px}
+.banner{background:#3a2f12;border:1px solid var(--acc2);border-radius:12px;padding:10px;font-size:13px;margin-bottom:12px}
+.hit{animation:hit .35s}
+@keyframes hit{0%{transform:translateX(0)}30%{transform:translateX(-8px)}60%{transform:translateX(6px)}100%{transform:translateX(0)}}
+.hidden{display:none!important}
+.evoRow{display:flex;align-items:center;gap:6px;justify-content:center}
+.tag{font-size:11px;background:#444b70;border-radius:6px;padding:1px 5px;margin-left:4px}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div id="app"></div>
+<nav class="tabs" id="tabs">
+<button data-tab="monster"><span class="ico">🥚</span>Monster</button>
+<button data-tab="log"><span class="ico">🍎</span>Log</button>
+<button data-tab="battle"><span class="ico">⚔️</span>Battle</button>
+<button data-tab="rank"><span class="ico">🏆</span>Rank</button>
+<button data-tab="settings"><span class="ico">⚙️</span>More</button>
+</nav>
+<div id="modal"></div>
+
+<script>
+(function(){
+"use strict";
+/* ===================== storage ===================== */
+var KEY = "fitnessMonsters.v1";
+var mem = null, storageOK = true;
+function sessionStorage_ok(){ try { return sessionStorage.getItem("fm_sess") === "1"; } catch(e){ return false; } }
+var store = {
+  get: function(){ try { return localStorage.getItem(KEY); } catch(e){ storageOK = false; return mem; } },
+  set: function(v){ try { localStorage.setItem(KEY, v); } catch(e){ storageOK = false; mem = v; } },
+  clear: function(){ try { localStorage.removeItem(KEY); } catch(e){} mem = null; }
+};
+
+/* ===================== constants ===================== */
+var STAGES = ["Egg","Baby","Child","Adult","Perfect"];
+var THRESH = [0, 0, 60, 180, 380]; // growth needed to reach Child, Adult, Perfect
+var STAGE_MULT = [1, 1, 1.15, 1.35, 1.6];
+var STEP_GOAL = 8000, SLEEP_GOAL = 7;
+var TYPE_NAMES = {none:"", swift:"Swift", power:"Power", balance:"Balance", radiant:"Radiant", grumpy:"Grumpy"};
+var FORMS = {
+  egg:   {name:"Mystery Egg"},
+  baby:  {name:"Pufflet"},
+  swift:  ["","", "Ziprin", "Galeswift", "Stormstrider"],
+  power:  ["","", "Craggit", "Boulderon", "Titanox"],
+  balance:["","", "Mossling", "Terralyn", "Harmonix"],
+  radiant:["","", "Lumina", "Auroriel", "Solarius"],
+  grumpy: ["","", "Grumpling", "Sulkor", "Moodyrex"]
+};
+var CFG = { workoutTypeCap: 60, workoutTotalCap: 90 };
+
+/* ===================== date helpers (local time) ===================== */
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+function fmtDate(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+function today(){ return fmtDate(new Date()); }
+function parseDate(s){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); if(!m) return null; var d = new Date(+m[1], +m[2]-1, +m[3]); return fmtDate(d) === s ? d : null; }
+function addDays(s, n){ var d = parseDate(s); d.setDate(d.getDate() + n); return fmtDate(d); }
+function diffDays(a, b){ return Math.round((parseDate(b) - parseDate(a)) / 86400000); }
+function weekStart(s){ var d = parseDate(s); var w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return fmtDate(d); }
+function clamp(x, a, b){ return Math.max(a, Math.min(b, x)); }
+function r1(x){ return Math.round(x * 10) / 10; }
+
+/* ===================== state ===================== */
+function newMonster(date){
+  return { id: "m" + Math.random().toString(36).slice(2, 9), name: "", stage: 0, type: "none", growth: 0,
+    stats: {hp: 30, atk: 6, def: 6, spd: 6, sta: 10},
+    stageAcc: {energy: 0, power: 0, agility: 0, rest: 0, mistakes: 0, days: 0, goodSleep: 0},
+    mistakesTotal: 0, mood: 80, tired: false, born: date || null, history: [], wins: 0, losses: 0 };
+}
+function defaultState(){
+  return { v: 1, player: "Alvin", created: today(), days: {}, monsters: [newMonster()], active: 0,
+    unlocked: 1, bestStreak: 0, battles: [], events: [], saveCounter: 0, lastSeen: null };
+}
+var S = load();
+function load(){
+  var raw = store.get();
+  if (!storageOK) { try { raw = sessionStorage.getItem(KEY) || raw; } catch(e){} }
+  if (raw) { try { var o = JSON.parse(raw); if (o && o.v === 1) return o; } catch(e){} }
+  return defaultState();
+}
+function save(){ S.saveCounter = (S.saveCounter || 0) + 1; store.set(JSON.stringify(S)); if (!storageOK) { try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} } }
+
+/* ===================== fitness -> food ===================== */
+function num(x){ var n = parseFloat(x); return isFinite(n) && n > 0 ? n : 0; }
+function normalizeDay(d){
+  return { steps: Math.round(num(d.steps)), distance: r1(num(d.distance)), strength_min: Math.round(num(d.strength_min)),
+    cardio_min: Math.round(num(d.cardio_min)), sport_min: Math.round(num(d.sport_min)),
+    sleep_h: d.sleep_h === undefined || d.sleep_h === null || d.sleep_h === "" ? null : r1(Math.max(0, parseFloat(d.sleep_h) || 0)),
+    src: d.src || "manual" };
+}
+function foodFor(d){
+  var st = Math.min(d.strength_min, CFG.workoutTypeCap), ca = Math.min(d.cardio_min, CFG.workoutTypeCap), sp = Math.min(d.sport_min, CFG.workoutTypeCap);
+  var tot = st + ca + sp;
+  if (tot > CFG.workoutTotalCap) { var k = CFG.workoutTotalCap / tot; st *= k; ca *= k; sp *= k; }
+  var energy = Math.min(d.steps / 1000, 12) + Math.min(d.distance * 0.5, 5);
+  var power = st / 10;
+  var agility = (ca + sp) / 10;
+  var rest = 0;
+  if (d.sleep_h !== null) { rest = d.sleep_h >= SLEEP_GOAL ? 3 + Math.min(d.sleep_h - SLEEP_GOAL, 2) * 0.5 : (d.sleep_h >= 6 ? 1 : 0); }
+  var workoutMin = d.strength_min + d.cardio_min + d.sport_min;
+  var active = d.steps >= 4000 || d.distance >= 3 || workoutMin >= 15;
+  var lowActivity = d.steps < 3000 && d.distance < 2 && workoutMin < 10;
+  var poorSleep = d.sleep_h !== null && d.sleep_h < 6;
+  return { energy: r1(energy), power: r1(power), agility: r1(agility), rest: r1(rest), active: active,
+    mistake: lowActivity || poorSleep, capped: (d.strength_min + d.cardio_min + d.sport_min) > tot + 0.01 || d.strength_min > 60 || d.cardio_min > 60 || d.sport_min > 60,
+    stepGoal: d.steps >= STEP_GOAL, sleepGoal: d.sleep_h !== null && d.sleep_h >= SLEEP_GOAL };
+}
+
+/* ===================== streaks ===================== */
+function activeDates(){ return Object.keys(S.days).filter(function(k){ return S.days[k].food.active; }).sort(); }
+function streakEndingAt(date){
+  var set = {}; activeDates().forEach(function(k){ set[k] = 1; });
+  var d = date; if (!set[d]) d = addDays(d, -1); // today not logged yet: count up to yesterday
+  var n = 0; while (set[d]) { n++; d = addDays(d, -1); }
+  return n;
+}
+function computeBestStreak(){
+  var a = activeDates(), best = 0, cur = 0, prev = null;
+  a.forEach(function(k){ cur = (prev && diffDays(prev, k) === 1) ? cur + 1 : 1; best = Math.max(best, cur); prev = k; });
+  return best;
+}
+function latestDate(){ var ks = Object.keys(S.days).sort(); return ks.length ? ks[ks.length - 1] : null; }
+
+/* ===================== evolution ===================== */
+function formName(m){
+  if (m.stage === 0) return FORMS.egg.name;
+  if (m.stage === 1) return FORMS.baby.name;
+  return FORMS[m.type][m.stage];
+}
+function displayName(m){ return m.name || formName(m); }
+function decideType(acc){
+  // steps give a baseline every day, so strength minutes are weighted up to let gym days count as "mostly strength"
+  var swiftScore = acc.energy + acc.agility, powerScore = acc.power * 3.2;
+  var train = swiftScore + powerScore;
+  var swiftShare = train > 0 ? swiftScore / train : 0.5;
+  if (acc.mistakes >= 4) return "grumpy";
+  if (acc.days >= 3 && acc.mistakes <= 1 && acc.goodSleep / acc.days >= 0.6) return "radiant";
+  if (swiftShare >= 0.62) return "swift";
+  if (swiftShare <= 0.38) return "power";
+  return "balance";
+}
+function resetAcc(m){ m.stageAcc = {energy: 0, power: 0, agility: 0, rest: 0, mistakes: 0, days: 0, goodSleep: 0}; }
+function checkEvolution(m, date, notes){
+  if (m.stage === 0) return;
+  while (m.stage < 4 && m.growth >= THRESH[m.stage + 1]) {
+    var from = formName(m);
+    var t = decideType(m.stageAcc);
+    m.stage++;
+    m.type = t;
+    var bonus = t === "radiant" ? 1.15 : t === "grumpy" ? 0.9 : 1;
+    m.stats.hp = Math.round(m.stats.hp * 1.1 * bonus + 10); m.stats.atk = Math.round(m.stats.atk * 1.1 * bonus + 2);
+    m.stats.def = Math.round(m.stats.def * 1.1 * bonus + 2); m.stats.spd = Math.round(m.stats.spd * 1.1 * bonus + 2);
+    m.stats.sta = Math.round(m.stats.sta * 1.1 * bonus + 3);
+    var to = formName(m);
+    m.history.push({date: date, text: "Evolved from " + from + " to " + to + " (" + TYPE_NAMES[t] + ")"});
+    S.events.push({date: date, kind: "evolution", stage: m.stage});
+    notes.push({kind: "evolution", monster: m.id, from: from, to: to, type: t, stage: m.stage});
+    resetAcc(m);
+  }
+}
+
+/* ===================== applying days ===================== */
+function applyMissed(date, notes){
+  S.monsters.forEach(function(m){
+    if (m.stage === 0) return;
+    m.tired = true; m.mood = clamp(m.mood - 6, 0, 100);
+    m.stageAcc.mistakes += 1; m.stageAcc.days += 1; m.mistakesTotal++;
+    m.history.push({date: date, text: "No data logged — got tired (care mistake). Recovers when active again."});
+  });
+  notes.push({kind: "missed", date: date});
+}
+function applyDay(input, opts){
+  opts = opts || {};
+  var notes = [];
+  var date = input.date;
+  if (!parseDate(date)) return {ok: false, msg: "Invalid date. Use YYYY-MM-DD."};
+  if (diffDays(today(), date) > 0) return {ok: false, msg: "That date is in the future."};
+  if (S.days[date]) return {ok: false, dup: true, msg: date + " was already logged. Each day counts only once."};
+  var d = normalizeDay(input);
+  var f = foodFor(d);
+  // fill gaps between the latest logged day and this one
+  var last = latestDate();
+  if (last && diffDays(last, date) > 1) {
+    for (var g = addDays(last, 1); diffDays(g, date) > 0; g = addDays(g, 1)) {
+      if (!S.days[g]) { S.days[g] = {missed: true, food: {active: false}}; applyMissed(g, notes); }
+    }
+  }
+  S.days[date] = Object.assign({}, d, {food: f});
+  if (date < S.created) S.created = date;
+  var m = S.monsters[S.active];
+  var backfill = last && diffDays(date, last) > 0;
+  if (m) {
+    if (m.stage === 0) {
+      if (f.active) {
+        m.stage = 1; m.born = date; m.history.push({date: date, text: "Hatched into " + FORMS.baby.name + "!"});
+        S.events.push({date: date, kind: "evolution", stage: 1});
+        notes.push({kind: "hatch", monster: m.id, to: FORMS.baby.name});
+      } else {
+        m.history.push({date: date, text: "The egg wiggled, but needs an active day to hatch."});
+        notes.push({kind: "eggwait"});
+      }
+    }
+    if (m.stage >= 1) {
+      var k = backfill ? 0.5 : 1; // out-of-order older days give half growth
+      m.stats.hp += Math.round(f.energy * 2 * k); m.stats.sta += Math.round(f.energy * 1 * k);
+      m.stats.atk += Math.round(f.power * 1.5 * k);
+      m.stats.spd += Math.round(f.agility * 1.2 * k); m.stats.def += Math.round(f.agility * 0.8 * k);
+      if (f.rest > 0) { m.stats.def += Math.round(f.rest * 0.3 * k); m.stats.sta += Math.round(f.rest * 0.5 * k); }
+      var gain = (f.energy + f.power + f.agility + f.rest + (f.active ? 2 : 0) + (f.stepGoal ? 1 : 0) + (f.sleepGoal ? 1 : 0)) * k;
+      m.growth = r1(m.growth + gain);
+      m.stageAcc.energy += f.energy; m.stageAcc.power += f.power; m.stageAcc.agility += f.agility; m.stageAcc.rest += f.rest;
+      m.stageAcc.days += 1; if (f.sleepGoal) m.stageAcc.goodSleep++;
+      if (f.mistake) { m.stageAcc.mistakes++; m.mistakesTotal++; }
+      m.mood = clamp(m.mood + (f.rest >= 3 ? 8 : 0) + (f.active ? 3 : 0) - (f.mistake ? 10 : 0), 0, 100);
+      if (f.active) m.tired = false; else if (f.mistake) m.tired = true;
+      m.history.push({date: date, text: "Fed: Energy " + f.energy + ", Power " + f.power + ", Agility " + f.agility + ", Rest " + f.rest + " (+" + r1(gain) + " growth)" + (f.mistake ? " · care mistake" : "")});
+      notes.push({kind: "fed", monster: m.id, food: f, gain: r1(gain)});
+      checkEvolution(m, date, notes);
+    }
+  }
+  S.bestStreak = computeBestStreak();
+  var before = S.unlocked;
+  S.unlocked = S.bestStreak >= 30 ? 3 : S.bestStreak >= 7 ? 2 : 1;
+  while (S.monsters.length < S.unlocked) { S.monsters.push(newMonster(date)); notes.push({kind: "slot", n: S.monsters.length}); }
+  save();
+  return {ok: true, date: date, food: f, notes: notes, monster: m};
+}
+
+/* ===================== battles ===================== */
+function battleStats(m){
+  var mult = STAGE_MULT[m.stage] * (m.type === "radiant" ? 1.12 : m.type === "grumpy" ? 0.85 : 1) * (m.tired ? 0.9 : 1);
+  return { hp: Math.round(m.stats.hp * mult), atk: Math.round(m.stats.atk * mult), def: Math.round(m.stats.def * mult), spd: Math.round(m.stats.spd * mult),
+    stage: m.stage, type: m.type, name: displayName(m), form: formName(m), mood: m.mood };
+}
+var BEATS = {swift: "power", power: "balance", balance: "swift"};
+function typeMult(a, b){ if (BEATS[a] === b) return 1.25; if (BEATS[b] === a) return 0.8; return 1; }
+function makeCPU(m){
+  var p = battleStats(m);
+  var types = ["swift", "power", "balance"];
+  var t = m.stage >= 2 ? types[Math.floor(Math.random() * 3)] : "none";
+  var names = {swift: "Wild Ziprin", power: "Wild Craggit", balance: "Wild Mossling", none: "Wild Pufflet"};
+  var k = 0.85 + Math.random() * 0.25;
+  return { hp: Math.round(p.hp * k), atk: Math.round(p.atk * k), def: Math.round(p.def * k), spd: Math.round(p.spd * k), stage: m.stage, type: t, name: names[t] + (m.stage >= 3 ? " (evolved)" : ""), cpu: true };
+}
+function startBattle(opp, label){
+  var m = S.monsters[S.active];
+  var me = battleStats(m);
+  return { me: me, opp: opp, meHP: me.hp, oppHP: opp.hp, turn: 1, log: [], over: false, win: false, label: label,
+    meGuard: false, oppGuard: false, first: me.spd >= opp.spd ? "me" : "opp", myMonster: m.id };
+}
+function dmg(att, def, guard){
+  // ratio formula: scales with HP growth, Defence reduces but never nullifies damage
+  var base = att.atk * 2.2 * att.atk / (att.atk + def.def * 0.8) * typeMult(att.type, def.type) * (0.9 + Math.random() * 0.2);
+  base = Math.max(1, base) * (1 + (att.mood || 80) / 500);
+  if (guard) base *= 0.5;
+  return Math.max(1, Math.round(base));
+}
+function attack(B, who, special){
+  var att = who === "me" ? B.me : B.opp, def = who === "me" ? B.opp : B.me;
+  var guard = who === "me" ? B.oppGuard : B.meGuard;
+  var d = dmg(att, def, guard);
+  if (special) d = Math.round(d * 1.5);
+  if (who === "me") { B.oppHP = Math.max(0, B.oppHP - d); B.oppGuard = false; } else { B.meHP = Math.max(0, B.meHP - d); B.meGuard = false; }
+  var tm = typeMult(att.type, def.type);
+  B.log.push(att.name + (special ? " uses a special move" : " attacks") + ": " + d + " damage" + (tm > 1 ? " (super effective!)" : tm < 1 ? " (not very effective)" : "") + (guard ? " (guarded)" : ""));
+}
+function oppAction(){ return Math.random() < 0.2 ? "guard" : (Math.random() < 0.25 ? "special" : "attack"); }
+function doAction(B, who, act){
+  if (act === "guard") { if (who === "me") B.meGuard = true; else B.oppGuard = true; B.log.push((who === "me" ? B.me.name : B.opp.name) + " guards."); }
+  else attack(B, who, act === "special");
+}
+function battleTurn(B, myAct){
+  if (B.over) return B;
+  B.log.push("— Turn " + B.turn + " —");
+  var order = B.first === "me" ? ["me", "opp"] : ["opp", "me"];
+  for (var i = 0; i < 2; i++) {
+    var who = order[i];
+    if (B.meHP <= 0 || B.oppHP <= 0) break;
+    doAction(B, who, who === "me" ? myAct : oppAction());
+  }
+  B.turn++;
+  if (B.meHP <= 0 || B.oppHP <= 0 || B.turn > 30) {
+    B.over = true;
+    B.win = B.oppHP <= 0 && B.meHP > 0 ? true : (B.meHP <= 0 ? false : B.meHP / B.me.hp >= B.oppHP / B.opp.hp);
+    finishBattle(B);
+  }
+  return B;
+}
+function finishBattle(B){
+  var m = S.monsters.filter(function(x){ return x.id === B.myMonster; })[0] || S.monsters[S.active];
+  if (B.win) { m.wins++; S.events.push({date: today(), kind: "battle"}); } else m.losses++;
+  S.battles.push({date: today(), opp: B.opp.name, win: B.win, label: B.label});
+  B.log.push(B.win ? "🏆 You win! +8 leaderboard points." : "You lost — no lasting damage, your monster is fine.");
+  save();
+}
+
+/* ===================== leaderboard ===================== */
+function scoreEvents(){
+  // returns list of {date, pts}
+  var ev = [];
+  var dates = Object.keys(S.days).sort();
+  var run = 0, prev = null;
+  dates.forEach(function(k){
+    var day = S.days[k];
+    if (day.missed) { run = 0; prev = k; return; }
+    var f = day.food;
+    if (f.active) { run = (prev && diffDays(prev, k) === 1 && run > 0) ? run + 1 : 1; ev.push({date: k, pts: 10}); ev.push({date: k, pts: Math.min(run, 10)}); }
+    else run = 0;
+    if (f.stepGoal) ev.push({date: k, pts: 5});
+    if (f.sleepGoal) ev.push({date: k, pts: 5});
+    prev = k;
+  });
+  S.events.forEach(function(e){
+    if (e.kind === "evolution") ev.push({date: e.date, pts: {1: 15, 2: 30, 3: 50, 4: 80}[e.stage] || 0});
+    if (e.kind === "battle") ev.push({date: e.date, pts: 8});
+  });
+  return ev;
+}
+function myScores(){
+  var ev = scoreEvents(), all = 0, wk = 0, ws = weekStart(today()), we = addDays(ws, 6);
+  ev.forEach(function(e){ all += e.pts; if (e.date >= ws && e.date <= we) wk += e.pts; });
+  return {week: wk, all: all};
+}
+// Example opponents: seeded by week so they look stable. Clearly labelled as examples.
+function seedRand(seed){ var x = seed % 2147483647; if (x <= 0) x += 2147483646; return function(){ x = x * 16807 % 2147483647; return (x - 1) / 2147483646; }; }
+function exampleOpponents(){
+  var ws = weekStart(today());
+  var seed = parseInt(ws.replace(/-/g, ""), 10);
+  var names = [["Example – Mei", 0.9], ["Example – Ken", 0.7], ["Example – Sam", 1.05], ["Example – Ho", 0.5]];
+  var weeksSince = Math.max(1, Math.floor(diffDays(S.created, today()) / 7) + 1);
+  return names.map(function(n, i){
+    var rnd = seedRand(seed + i * 101);
+    var wk = Math.round((70 + rnd() * 90) * n[1]);
+    var all = Math.round(wk * weeksSince * (0.85 + rnd() * 0.3) + rnd() * 60);
+    return {name: n[0], week: wk, all: all, example: true};
+  });
+}
+
+/* ===================== monster art (original SVG) ===================== */
+function art(stage, type, tired, size){
+  var s = '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">';
+  var eyeY, ink = "#23243a";
+  function eyes(x1, x2, y, r){
+    if (tired) return '<path d="M' + (x1-r) + ' ' + y + 'q' + r + ' ' + r + ' ' + (2*r) + ' 0M' + (x2-r) + ' ' + y + 'q' + r + ' ' + r + ' ' + (2*r) + ' 0" stroke="' + ink + '" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    return '<circle cx="' + x1 + '" cy="' + y + '" r="' + r + '" fill="' + ink + '"/><circle cx="' + x2 + '" cy="' + y + '" r="' + r + '" fill="' + ink + '"/>' +
+      '<circle cx="' + (x1 + r*0.35) + '" cy="' + (y - r*0.35) + '" r="' + (r*0.35) + '" fill="#fff"/><circle cx="' + (x2 + r*0.35) + '" cy="' + (y - r*0.35) + '" r="' + (r*0.35) + '" fill="#fff"/>';
+  }
+  function mouth(y, kind){
+    if (kind === "sad") return '<path d="M90 ' + (y+4) + 'q10 -8 20 0" stroke="' + ink + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+    return '<path d="M90 ' + y + 'q10 9 20 0" stroke="' + ink + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+  }
+  var shadow = '<ellipse cx="100" cy="182" rx="55" ry="8" fill="#000" opacity=".25"/>';
+  if (stage === 0) {
+    s += shadow + '<ellipse cx="100" cy="105" rx="52" ry="66" fill="#ffe1a1" stroke="#e0a94a" stroke-width="4"/>' +
+      '<path d="M62 80l14 14 24-22 24 22 14-14" stroke="#e0a94a" stroke-width="5" fill="none" stroke-linejoin="round"/>' +
+      '<circle cx="70" cy="130" r="8" fill="#ffc36b"/><circle cx="130" cy="120" r="6" fill="#ffc36b"/><circle cx="104" cy="150" r="7" fill="#ffc36b"/>' +
+      '<ellipse cx="82" cy="72" rx="10" ry="16" fill="#fff" opacity=".45"/>';
+  } else if (stage === 1) {
+    s += shadow + '<circle cx="100" cy="112" r="60" fill="#f7b7d2" stroke="#d98ab0" stroke-width="4"/>' +
+      '<circle cx="100" cy="48" r="9" fill="#f7b7d2" stroke="#d98ab0" stroke-width="3"/><path d="M100 57v-4" stroke="#d98ab0" stroke-width="4"/>' +
+      eyes(80, 120, 106, 7) + mouth(126, tired ? "sad" : "") + '<circle cx="66" cy="124" r="7" fill="#ff8fb3" opacity=".6"/><circle cx="134" cy="124" r="7" fill="#ff8fb3" opacity=".6"/>' +
+      '<ellipse cx="70" cy="170" rx="16" ry="8" fill="#d98ab0"/><ellipse cx="130" cy="170" rx="16" ry="8" fill="#d98ab0"/>';
+  } else {
+    var big = stage === 4 ? 1.08 : stage === 3 ? 1 : 0.86;
+    var g = '<g transform="translate(100 110) scale(' + big + ') translate(-100 -110)">';
+    if (type === "swift") {
+      var c = "#6fd3f2", c2 = "#3aa6cc";
+      s += shadow + g;
+      if (stage >= 3) s += '<path d="M60 100 L10 70 L40 120 Z" fill="#bdeeff" stroke="' + c2 + '" stroke-width="3"/><path d="M140 100 L190 70 L160 120 Z" fill="#bdeeff" stroke="' + c2 + '" stroke-width="3"/>';
+      s += '<path d="M100 30 L112 58 L88 58 Z" fill="#fff6a8" stroke="' + c2 + '" stroke-width="3"/>';
+      s += '<ellipse cx="100" cy="112" rx="50" ry="60" fill="' + c + '" stroke="' + c2 + '" stroke-width="4"/>';
+      s += '<path d="M50 120 L30 140 L52 142 Z M150 120 L170 140 L148 142 Z" fill="' + c2 + '"/>';
+      if (stage === 4) s += '<path d="M70 34 L80 56 L60 54 Z M130 34 L120 56 L140 54 Z" fill="#fff6a8" stroke="' + c2 + '" stroke-width="3"/>';
+      s += eyes(82, 118, 104, 7) + mouth(124, tired ? "sad" : "");
+      s += '<path d="M80 170 l-6 10 M120 170 l6 10" stroke="' + c2 + '" stroke-width="6" stroke-linecap="round"/><ellipse cx="82" cy="170" rx="14" ry="7" fill="' + c2 + '"/><ellipse cx="118" cy="170" rx="14" ry="7" fill="' + c2 + '"/></g>';
+    } else if (type === "power") {
+      var p = "#e8745b", p2 = "#a8422f";
+      s += shadow + g;
+      s += '<ellipse cx="48" cy="120" rx="20" ry="24" fill="' + p + '" stroke="' + p2 + '" stroke-width="4"/><ellipse cx="152" cy="120" rx="20" ry="24" fill="' + p + '" stroke="' + p2 + '" stroke-width="4"/>';
+      s += '<rect x="50" y="50" width="100" height="120" rx="30" fill="' + p + '" stroke="' + p2 + '" stroke-width="4"/>';
+      s += '<path d="M70 54 L62 26 L84 46 Z M130 54 L138 26 L116 46 Z" fill="#f3e3c3" stroke="' + p2 + '" stroke-width="3"/>';
+      if (stage >= 3) s += '<path d="M60 50 L100 34 L140 50 L128 60 L72 60 Z" fill="#8d8f9e" stroke="#5c5e6b" stroke-width="3"/>';
+      if (stage === 4) s += '<rect x="40" y="92" width="18" height="12" rx="3" fill="#8d8f9e"/><rect x="142" y="92" width="18" height="12" rx="3" fill="#8d8f9e"/>';
+      s += eyes(82, 118, 98, 7) + mouth(122, tired ? "sad" : "");
+      s += '<rect x="64" y="160" width="26" height="16" rx="6" fill="' + p2 + '"/><rect x="110" y="160" width="26" height="16" rx="6" fill="' + p2 + '"/></g>';
+    } else if (type === "balance") {
+      var b = "#8fd18a", b2 = "#4f9a55";
+      s += shadow + g;
+      s += '<path d="M100 48 C90 20 70 22 66 10 C90 14 96 30 100 44 C104 30 112 14 136 10 C130 24 110 20 100 48Z" fill="' + b2 + '"/>';
+      s += '<ellipse cx="100" cy="112" rx="58" ry="58" fill="' + b + '" stroke="' + b2 + '" stroke-width="4"/>';
+      s += '<ellipse cx="100" cy="130" rx="34" ry="28" fill="#d9f2c4"/>';
+      if (stage >= 3) s += '<circle cx="52" cy="80" r="9" fill="#ff9fc0"/><circle cx="148" cy="80" r="9" fill="#ff9fc0"/>';
+      if (stage === 4) s += '<circle cx="100" cy="20" r="7" fill="#ffd166"/>';
+      s += eyes(82, 118, 100, 7) + mouth(124, tired ? "sad" : "");
+      s += '<ellipse cx="76" cy="170" rx="16" ry="8" fill="' + b2 + '"/><ellipse cx="124" cy="170" rx="16" ry="8" fill="' + b2 + '"/></g>';
+    } else if (type === "radiant") {
+      var y = "#ffe07a", y2 = "#e0ad2e";
+      s += shadow + g;
+      var rays = "";
+      for (var i = 0; i < 12; i++) { var a = i * Math.PI / 6; rays += '<circle cx="' + (100 + Math.cos(a) * 80) + '" cy="' + (110 + Math.sin(a) * 80) + '" r="5" fill="#fff3b0" opacity=".9"/>'; }
+      if (stage >= 3) s += rays;
+      s += '<path d="M100 44 L108 20 L116 44 Z" fill="#fff" stroke="' + y2 + '" stroke-width="2"/>';
+      s += '<circle cx="100" cy="110" r="58" fill="' + y + '" stroke="' + y2 + '" stroke-width="4"/>';
+      s += '<path d="M44 120 Q20 100 36 80 Q44 104 58 108Z M156 120 Q180 100 164 80 Q156 104 142 108Z" fill="#fff6cf" stroke="' + y2 + '" stroke-width="3"/>';
+      if (stage === 4) s += '<circle cx="100" cy="110" r="66" fill="none" stroke="#fff3b0" stroke-width="3" stroke-dasharray="6 8"/>';
+      s += eyes(82, 118, 102, 7) + mouth(124, tired ? "sad" : "");
+      s += '<ellipse cx="78" cy="168" rx="15" ry="7" fill="' + y2 + '"/><ellipse cx="122" cy="168" rx="15" ry="7" fill="' + y2 + '"/></g>';
+    } else { // grumpy
+      var q = "#9a93b8", q2 = "#655f85";
+      s += shadow + g;
+      s += '<ellipse cx="100" cy="118" rx="62" ry="52" fill="' + q + '" stroke="' + q2 + '" stroke-width="4"/>';
+      s += '<path d="M60 52 q-6 -22 10 -30 q-2 18 8 26Z M140 52 q6 -22 -10 -30 q2 18 -8 26Z" fill="' + q2 + '"/>';
+      if (tired) s += eyes(80, 120, 104, 7); else s += '<circle cx="80" cy="106" r="7" fill="' + ink + '"/><circle cx="120" cy="106" r="7" fill="' + ink + '"/><path d="M68 92 L92 100 M132 92 L108 100" stroke="' + ink + '" stroke-width="4" stroke-linecap="round"/>';
+      s += mouth(128, "sad");
+      if (stage >= 3) s += '<path d="M40 120 q-14 10 -6 26 M160 120 q14 10 6 26" stroke="' + q2 + '" stroke-width="6" fill="none" stroke-linecap="round"/>';
+      s += '<ellipse cx="74" cy="170" rx="16" ry="7" fill="' + q2 + '"/><ellipse cx="126" cy="170" rx="16" ry="7" fill="' + q2 + '"/></g>';
+    }
+  }
+  s += '</svg>';
+  return s;
+}
+function monArt(m){ return art(m.stage, m.type, m.tired); }
+function oppArt(o){ return art(o.stage, o.type || "none", false); }
+
+/* ===================== UI ===================== */
+var tab = "monster", battle = null, battleMode = "cpu", rankMode = "week";
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function toast(msg, bad){
+  var d = document.createElement("div"); d.textContent = msg; if (bad) d.className = "bad";
+  $("toast").appendChild(d); setTimeout(function(){ d.remove(); }, 4200);
+}
+function active(){ return S.monsters[S.active] || S.monsters[0]; }
+function storageBanner(){
+  if (storageOK || sessionStorage_ok()) return "";
+  return '<div class="banner">⚠️ This window can\'t save data by itself (common when the game is opened as a data: link from a Shortcut). Unless your Shortcut passed in your saved progress, anything you do here is lost when the page closes. Tap <b>Save progress</b> below before leaving, or use <b>More → Copy save code</b>.</div><button class="full" id="saveToShortcut" style="margin-bottom:12px">💾 Save progress to Shortcut</button>';
+}
+function render(){
+  var t = $("tabs").children;
+  for (var i = 0; i < t.length; i++) t[i].className = t[i].getAttribute("data-tab") === tab ? "on" : "";
+  var h = storageBanner();
+  if (tab === "monster") h += viewMonster();
+  else if (tab === "log") h += viewLog();
+  else if (tab === "battle") h += viewBattle();
+  else if (tab === "rank") h += viewRank();
+  else h += viewSettings();
+  $("app").innerHTML = h;
+  bind();
+}
+function viewMonster(){
+  var m = active();
+  var h = '<h1>Fitness Monsters</h1><div class="slots">';
+  for (var i = 0; i < 3; i++) {
+    var mm = S.monsters[i];
+    if (mm) h += '<div class="slot ' + (i === S.active ? "on" : "") + '" data-slot="' + i + '">' + monArt(mm) + '<div>' + esc(displayName(mm)) + '</div><div class="mut small">' + STAGES[mm.stage] + (i === S.active ? " · active" : "") + '</div></div>';
+    else h += '<div class="slot locked">🔒<div class="mut small">Unlocks at ' + (i === 1 ? "7" : "30") + '-day streak</div></div>';
+  }
+  h += '</div>';
+  var next = m.stage < 4 ? THRESH[m.stage + 1] : null;
+  var prevT = m.stage >= 2 ? THRESH[m.stage] : 0;
+  var pct = m.stage === 0 ? 0 : next ? clamp((m.growth - prevT) / (next - prevT) * 100, 0, 100) : 100;
+  var bs = battleStats(m);
+  h += '<div class="card"><div class="stage"><div class="mon bob ' + (m.tired ? "tired" : "") + '">' + monArt(m) + '</div>' +
+    '<div class="name">' + esc(displayName(m)) + '</div>' +
+    '<div><span class="pill">' + STAGES[m.stage] + '</span>' + (m.stage >= 2 ? '<span class="pill ' + m.type + '">' + TYPE_NAMES[m.type] + ' type</span>' : "") +
+    (m.tired ? '<span class="pill grumpy">😴 Tired</span>' : "") + '</div></div>';
+  if (m.stage === 0) h += '<p class="mut" style="text-align:center">Log your first active day (4,000+ steps or 15+ min of exercise) to hatch this egg.</p>';
+  else {
+    h += '<div class="row between small mut"><span>Growth ' + m.growth + '</span><span>' + (next ? "Next evolution at " + next : "Final stage") + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div>';
+    h += '<div class="row between small mut"><span>Mood ' + m.mood + '/100</span><span>Care mistakes this stage: ' + m.stageAcc.mistakes + '</span></div><div class="bar mood"><i style="width:' + m.mood + '%"></i></div>';
+  }
+  h += '<div class="stats"><div><b>' + bs.hp + '</b><span>HP</span></div><div><b>' + bs.atk + '</b><span>Attack</span></div><div><b>' + bs.def + '</b><span>Defence</span></div><div><b>' + bs.spd + '</b><span>Speed</span></div></div>';
+  h += '<div class="row between" style="margin-top:10px"><span class="mut small">Stamina ' + Math.round(m.stats.sta * STAGE_MULT[m.stage]) + ' · Wins ' + m.wins + ' / Losses ' + m.losses + '</span><button class="sec small" id="rename">Rename</button></div></div>';
+  var cur = streakEndingAt(today());
+  h += '<div class="card"><div class="row between"><div><b>🔥 ' + cur + '-day streak</b><div class="mut small">Best: ' + S.bestStreak + ' days</div></div><div style="text-align:right"><b>' + activeDates().length + '</b><div class="mut small">active days</div></div></div></div>';
+  var last = latestDate();
+  if (last) { var dd = S.days[last]; h += '<div class="card"><h2>Last logged: ' + last + '</h2>' + dayLine(dd) + '</div>'; }
+  else h += '<div class="card"><h2>No days logged yet</h2><p class="mut small">Open the game from your Shortcut, or add a day in the Log tab.</p><button class="full" data-go="log">Log a day</button></div>';
+  var hist = m.history.slice(-6).reverse();
+  if (hist.length) { h += '<div class="card hist"><h2>Recent</h2>' + hist.map(function(e){ return '<div class="item"><span>' + esc(e.text) + '</span><span class="mut" style="white-space:nowrap">' + e.date + '</span></div>'; }).join("") + '</div>'; }
+  return h;
+}
+function dayLine(dd){
+  if (dd.missed) return '<div class="mut small">Not logged (counted as a missed day).</div>';
+  var f = dd.food;
+  return '<div class="mut small">' + dd.steps + ' steps · ' + dd.distance + ' km · strength ' + dd.strength_min + ' min · cardio ' + dd.cardio_min + ' min · sport ' + dd.sport_min + ' min · sleep ' + (dd.sleep_h === null ? "–" : dd.sleep_h + " h") + '</div>' +
+    '<div class="foods" style="margin-top:8px"><div><b>' + f.energy + '</b><span class="small mut">Energy</span></div><div><b>' + f.power + '</b><span class="small mut">Power</span></div><div><b>' + f.agility + '</b><span class="small mut">Agility</span></div><div><b>' + f.rest + '</b><span class="small mut">Rest</span></div></div>' +
+    '<div class="small" style="margin-top:6px">' + (f.active ? "✅ Active day" : "💤 Low activity") + (f.stepGoal ? " · 🎯 Step goal" : "") + (f.sleepGoal ? " · 😴 Sleep goal" : "") + (f.mistake ? ' · <span style="color:var(--bad)">care mistake</span>' : "") + '</div>';
+}
+function viewLog(){
+  var h = '<h1>Log a day</h1><div class="card"><h2>Paste from Shortcut</h2><p class="mut small">If the Shortcut can\'t open the game with data, copy its summary and paste it here, e.g.<br><code>date=2026-12-18&amp;steps=8000&amp;distance=6.1&amp;strength_min=45&amp;cardio_min=0&amp;sport_min=60&amp;sleep_h=7.5</code></p>' +
+    '<textarea id="pasteBox" placeholder="Paste summary here"></textarea><button class="full" id="pasteApply" style="margin-top:8px">Apply pasted data</button></div>';
+  h += '<div class="card"><h2>Manual entry</h2><label>Date</label><input type="date" id="f_date" value="' + today() + '">' +
+    '<div class="grid2"><div><label>Steps</label><input type="number" inputmode="numeric" id="f_steps" placeholder="8000"></div>' +
+    '<div><label>Distance (km)</label><input type="number" inputmode="decimal" step="0.1" id="f_distance" placeholder="6.0"></div>' +
+    '<div><label>Strength (min)</label><input type="number" inputmode="numeric" id="f_strength" placeholder="45"></div>' +
+    '<div><label>Cardio (min)</label><input type="number" inputmode="numeric" id="f_cardio" placeholder="0"></div>' +
+    '<div><label>Sport, e.g. pickleball (min)</label><input type="number" inputmode="numeric" id="f_sport" placeholder="60"></div>' +
+    '<div><label>Sleep (hours)</label><input type="number" inputmode="decimal" step="0.1" id="f_sleep" placeholder="7.5"></div></div>' +
+    '<button class="full" id="manualApply" style="margin-top:12px">Feed my monster</button>' +
+    '<p class="mut small">Workouts count up to 60 min per type and 90 min total per day. Consistency beats volume. Walking, gym work, pickleball and sleep all count — no jumping or running needed.</p></div>';
+  var ks = Object.keys(S.days).sort().reverse().slice(0, 14);
+  h += '<div class="card hist"><h2>History</h2>' + (ks.length ? ks.map(function(k){ var d = S.days[k]; return '<div class="item"><span>' + k + (d.missed ? ' <span class="mut">missed</span>' : "") + '</span><span class="mut">' + (d.missed ? "—" : d.steps + " steps · " + (d.sleep_h === null ? "–" : d.sleep_h + "h") + (d.food.active ? " · active" : "")) + '</span></div>'; }).join("") : '<div class="mut small">Nothing yet.</div>') + '</div>';
+  return h;
+}
+function viewBattle(){
+  var m = active();
+  var h = '<h1>Battle</h1>';
+  if (m.stage === 0) return h + '<div class="card">Hatch your egg first by logging an active day.</div>';
+  if (!battle) {
+    h += '<div class="seg"><button data-mode="cpu" class="' + (battleMode === "cpu" ? "on" : "") + '">Computer</button><button data-mode="local" class="' + (battleMode === "local" ? "on" : "") + '">My other monster</button><button data-mode="friend" class="' + (battleMode === "friend" ? "on" : "") + '">Friend (pass &amp; play)</button></div>';
+    h += '<div class="card"><div class="row"><div style="width:80px">' + monArt(m) + '</div><div><b>' + esc(displayName(m)) + '</b><div class="mut small">' + STAGES[m.stage] + (m.stage >= 2 ? " · " + TYPE_NAMES[m.type] : "") + (m.tired ? " · tired" : "") + '</div></div></div></div>';
+    if (battleMode === "cpu") h += '<div class="card"><p class="mut small">Fight a computer opponent matched to your monster\'s stage.</p><button class="full" id="startCPU">Start battle</button></div>';
+    if (battleMode === "local") {
+      var others = S.monsters.map(function(x, i){ return {x: x, i: i}; }).filter(function(o){ return o.i !== S.active && o.x.stage >= 1; });
+      h += '<div class="card">' + (others.length ? others.map(function(o){ return '<button class="full sec" data-local="' + o.i + '" style="margin-bottom:6px">Fight ' + esc(displayName(o.x)) + '</button>'; }).join("") : '<p class="mut small">You have no other hatched monster. A second slot unlocks at a 7-day streak.</p>') + '</div>';
+    }
+    if (battleMode === "friend") h += '<div class="card"><p class="mut small">No server, so friend battles are pass-and-play on this phone: enter your friend\'s monster stats from their screen.</p>' +
+      '<label>Friend\'s monster name</label><input id="fr_name" placeholder="Friend\'s monster">' +
+      '<div class="grid2"><div><label>HP</label><input type="number" id="fr_hp" placeholder="80"></div><div><label>Attack</label><input type="number" id="fr_atk" placeholder="20"></div><div><label>Defence</label><input type="number" id="fr_def" placeholder="18"></div><div><label>Speed</label><input type="number" id="fr_spd" placeholder="18"></div></div>' +
+      '<label>Type</label><select id="fr_type"><option value="none">Baby / unknown</option><option value="swift">Swift</option><option value="power">Power</option><option value="balance">Balance</option><option value="radiant">Radiant</option><option value="grumpy">Grumpy</option></select>' +
+      '<button class="full" id="startFriend" style="margin-top:12px">Start battle</button></div>';
+    h += '<div class="card"><h2>Rules</h2><p class="mut small">The faster monster moves first. Each turn choose Attack, Guard (halves the next hit) or Special (×1.5 damage). Swift beats Power, Power beats Balance, Balance beats Swift (Radiant and Grumpy are neutral). Losing never hurts your monster. Wins: ' + m.wins + '.</p></div>';
+    var rb = S.battles.slice(-5).reverse();
+    if (rb.length) h += '<div class="card hist"><h2>Recent battles</h2>' + rb.map(function(b){ return '<div class="item"><span>' + (b.win ? "🏆" : "💔") + ' vs ' + esc(b.opp) + '</span><span class="mut">' + b.date + '</span></div>'; }).join("") + '</div>';
+    return h;
+  }
+  var B = battle;
+  h += '<div class="card"><div class="arena"><div class="side" id="sideOpp"><b>' + esc(B.opp.name) + '</b><div class="small mut">' + (B.opp.type && B.opp.type !== "none" ? TYPE_NAMES[B.opp.type] : "") + '</div><div class="bar hp"><i style="width:' + (B.oppHP / B.opp.hp * 100) + '%"></i></div><div class="small">' + B.oppHP + '/' + B.opp.hp + '</div>' + oppArt(B.opp) + '</div>' +
+    '<div class="side" id="sideMe">' + monArt(m) + '<b>' + esc(B.me.name) + '</b><div class="small mut">' + (B.me.type !== "none" && m.stage >= 2 ? TYPE_NAMES[B.me.type] : "") + '</div><div class="bar hp"><i style="width:' + (B.meHP / B.me.hp * 100) + '%"></i></div><div class="small">' + B.meHP + '/' + B.me.hp + '</div></div></div>';
+  h += '<div class="mut small" style="text-align:center;margin-top:6px">' + esc(B.first === "me" ? B.me.name : B.opp.name) + ' moves first (higher Speed)</div>';
+  if (!B.over) h += '<div class="row" style="margin-top:10px"><button style="flex:1" data-act="attack">Attack</button><button style="flex:1" class="sec" data-act="guard">Guard</button><button style="flex:1" class="sec" data-act="special">Special</button></div><button class="full sec small" id="autoBattle" style="margin-top:8px">Auto-play</button>';
+  else h += '<h2 style="text-align:center;margin-top:10px">' + (B.win ? "🏆 Victory!" : "Defeat — no lasting damage") + '</h2><button class="full" id="endBattle">Back</button>';
+  h += '<div class="blog" id="blog">' + B.log.map(function(l){ return '<div>' + esc(l) + '</div>'; }).join("") + '</div></div>';
+  return h;
+}
+function viewRank(){
+  var me = myScores();
+  var rows = exampleOpponents().concat([{name: S.player + " (you)", week: me.week, all: me.all, me: true}]);
+  var key = rankMode === "week" ? "week" : "all";
+  rows.sort(function(a, b){ return b[key] - a[key]; });
+  var ws = weekStart(today());
+  var h = '<h1>Leaderboard</h1><div class="seg"><button data-rank="week" class="' + (rankMode === "week" ? "on" : "") + '">This week</button><button data-rank="all" class="' + (rankMode === "all" ? "on" : "") + '">All-time</button></div>';
+  h += '<div class="card"><div class="mut small" style="margin-bottom:6px">' + (rankMode === "week" ? "Week of " + ws + " (Mon–Sun)" : "Since " + S.created) + '</div><table><tr><th>#</th><th>Player</th><th class="r">Points</th></tr>' +
+    rows.map(function(r, i){ return '<tr class="' + (r.me ? "me" : "") + '"><td>' + (i + 1) + '</td><td>' + esc(r.name) + (r.example ? '<span class="tag">example</span>' : "") + '</td><td class="r">' + r[key] + '</td></tr>'; }).join("") + '</table></div>';
+  h += '<div class="banner">ℹ️ Opponents marked <b>example</b> are sample players built into the game, not real people. A shared leaderboard with friends needs an online server, which this offline version doesn\'t have.</div>';
+  h += '<div class="card"><h2>How points work</h2><p class="mut small">Active day +10 · streak bonus +1 per streak day (max +10) · 8,000+ steps +5 · 7 h+ sleep +5 · hatch +15 · Child +30 · Adult +50 · Perfect +80 · battle win +8. Consistency counts more than volume.</p></div>';
+  return h;
+}
+function viewSettings(){
+  var h = '<h1>More</h1><div class="card"><h2>Player</h2><label>Name on leaderboard</label><div class="row"><input id="pname" value="' + esc(S.player) + '"><button id="saveName" class="sec">Save</button></div></div>';
+  h += '<div class="card"><h2>Save code</h2><p class="mut small">Copy this code to back up your progress, or to move it to another browser. Storage: ' + (storageOK ? "saved automatically on this device ✅" : "not available in this window ⚠️") + '</p>' +
+    '<textarea id="saveOut" readonly>' + esc(exportSave()) + '</textarea><div class="row" style="margin-top:8px"><button id="copySave" class="sec" style="flex:1">Copy save code</button><button id="saveToShortcut2" style="flex:1">Save to Shortcut</button></div><p class="mut small">“Save to Shortcut” runs the shortcut named <b>FitMonsters Save</b> and hands it your progress to store in Files.</p>' +
+    '<label>Restore from save code</label><textarea id="saveIn" placeholder="Paste save code"></textarea><button id="loadSave" class="sec full" style="margin-top:8px">Restore</button></div>';
+  h += '<div class="card"><h2>Evolution guide</h2><p class="mut small">Egg → Baby → Child → Adult → Perfect. At each evolution, the training during that stage decides the form: mostly steps/cardio/sport = Swift; mostly strength = Power; a mix = Balance; good sleep (7 h+) on most days and at most 1 care mistake = Radiant (rarer, stronger); 4+ care mistakes = Grumpy (weaker). A care mistake is a day with very little activity or under 6 h sleep, or a day with no log. Missing days never kills your monster — it just gets tired.</p></div>';
+  h += '<div class="card"><h2>Reset</h2><button id="reset" class="warn full">Start over</button></div>';
+  return h;
+}
+function sendSaveToShortcut(){
+  var code = exportSave();
+  try { sessionStorage.setItem("fm_sess", "1"); sessionStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
+  location.href = "shortcuts://run-shortcut?name=" + encodeURIComponent("FitMonsters Save") + "&input=" + encodeURIComponent("text") + "&text=" + encodeURIComponent(code);
+}
+function exportSave(){ try { return "FM1." + btoa(unescape(encodeURIComponent(JSON.stringify(S)))); } catch(e) { return ""; } }
+function importSave(code){
+  code = (code || "").trim();
+  if (code.indexOf("FM1.") !== 0) return false;
+  try { var o = JSON.parse(decodeURIComponent(escape(atob(code.slice(4))))); if (!o || o.v !== 1) return false; S = o; save(); return true; } catch(e) { return false; }
+}
+
+/* ===================== events / binding ===================== */
+function showNotes(res){
+  if (!res.ok) { toast(res.msg, true); return; }
+  var f = res.food;
+  toast("Logged " + res.date + ": Energy " + f.energy + " · Power " + f.power + " · Agility " + f.agility + " · Rest " + f.rest);
+  var modalNotes = [];
+  res.notes.forEach(function(n){
+    if (n.kind === "hatch" || n.kind === "evolution") modalNotes.push(n);
+    if (n.kind === "slot") toast("🎉 New monster slot unlocked! A new egg is waiting.");
+    if (n.kind === "eggwait") toast("The egg needs an active day to hatch.");
+  });
+  var missed = res.notes.filter(function(n){ return n.kind === "missed"; }).length;
+  if (missed) toast(missed + " day(s) without data counted as missed — your monster got tired.", true);
+  if (f.mistake) toast("Care mistake today (very low activity or under 6 h sleep).", true);
+  if (modalNotes.length) showEvoModal(modalNotes);
+}
+function showEvoModal(list){
+  var h = '<div class="modal" id="evoModal"><div class="box evo">';
+  list.forEach(function(n){
+    var m = S.monsters.filter(function(x){ return x.id === n.monster; })[0];
+    if (n.kind === "hatch") h += '<h2>🥚 Your egg hatched!</h2><div>' + art(1, "none", false) + '</div><div class="name">' + n.to + '</div>';
+    else h += '<h2>✨ Evolution!</h2><div class="evoRow"><span class="mut">' + esc(n.from) + '</span> → </div><div>' + monArt(m) + '</div><div class="name">' + esc(n.to) + '</div><div><span class="pill ' + n.type + '">' + TYPE_NAMES[n.type] + ' type</span><span class="pill">' + STAGES[n.stage] + '</span></div>';
+  });
+  h += '<button class="full" id="closeModal" style="margin-top:12px">Great!</button></div></div>';
+  $("modal").innerHTML = h;
+  $("closeModal").onclick = function(){ $("modal").innerHTML = ""; render(); };
+}
+function bind(){
+  var q = function(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+  q("[data-slot]").forEach(function(el){ el.onclick = function(){ S.active = +el.getAttribute("data-slot"); save(); render(); }; });
+  q("[data-go]").forEach(function(el){ el.onclick = function(){ tab = el.getAttribute("data-go"); render(); }; });
+  var rn = $("rename"); if (rn) rn.onclick = function(){ var m = active(); var n = prompt("Name your monster", displayName(m)); if (n !== null) { m.name = n.trim().slice(0, 16); save(); render(); } };
+  var ma = $("manualApply"); if (ma) ma.onclick = function(){
+    var g = function(id){ return $(id).value; };
+    var res = applyDay({date: g("f_date"), steps: g("f_steps"), distance: g("f_distance"), strength_min: g("f_strength"), cardio_min: g("f_cardio"), sport_min: g("f_sport"), sleep_h: g("f_sleep"), src: "manual"});
+    render(); showNotes(res);
+  };
+  var pa = $("pasteApply"); if (pa) pa.onclick = function(){
+    var p = parseParams($("pasteBox").value);
+    if (!p.date) p.date = today();
+    if (!hasAnyData(p)) { toast("No fitness numbers found in the pasted text.", true); return; }
+    var res = applyDay(Object.assign(p, {src: "paste"})); render(); showNotes(res);
+  };
+  q("[data-mode]").forEach(function(el){ el.onclick = function(){ battleMode = el.getAttribute("data-mode"); render(); }; });
+  var sc = $("startCPU"); if (sc) sc.onclick = function(){ battle = startBattle(makeCPU(active()), "cpu"); battle.log.push("A wild opponent appears!"); render(); };
+  q("[data-local]").forEach(function(el){ el.onclick = function(){ var o = battleStats(S.monsters[+el.getAttribute("data-local")]); o.name = o.name + " (yours)"; battle = startBattle(o, "local"); render(); }; });
+  var sf = $("startFriend"); if (sf) sf.onclick = function(){
+    var o = {hp: Math.max(10, num($("fr_hp").value) || 60), atk: Math.max(1, num($("fr_atk").value) || 15), def: Math.max(1, num($("fr_def").value) || 15), spd: Math.max(1, num($("fr_spd").value) || 15), type: $("fr_type").value, stage: $("fr_type").value === "none" ? 1 : 2, name: ($("fr_name").value || "Friend's monster").slice(0, 20)};
+    battle = startBattle(o, "friend"); render();
+  };
+  q("[data-act]").forEach(function(el){ el.onclick = function(){ battleTurn(battle, el.getAttribute("data-act")); render(); scrollLog(); }; });
+  var ab = $("autoBattle"); if (ab) ab.onclick = function(){ while (battle && !battle.over) battleTurn(battle, Math.random() < 0.25 ? "special" : "attack"); render(); scrollLog(); };
+  var eb = $("endBattle"); if (eb) eb.onclick = function(){ battle = null; render(); };
+  q("[data-rank]").forEach(function(el){ el.onclick = function(){ rankMode = el.getAttribute("data-rank"); render(); }; });
+  var sn = $("saveName"); if (sn) sn.onclick = function(){ S.player = $("pname").value.trim().slice(0, 20) || "Alvin"; save(); toast("Saved"); render(); };
+  ["saveToShortcut", "saveToShortcut2"].forEach(function(id){ var el = $(id); if (el) el.onclick = sendSaveToShortcut; });
+  var cs = $("copySave"); if (cs) cs.onclick = function(){ var t = $("saveOut"); t.select(); var ok = false; try { ok = document.execCommand("copy"); } catch(e){} if (navigator.clipboard) { navigator.clipboard.writeText(t.value).then(function(){}, function(){}); ok = true; } toast(ok ? "Save code copied" : "Select the code and copy it manually"); };
+  var ls = $("loadSave"); if (ls) ls.onclick = function(){ if (importSave($("saveIn").value)) { toast("Progress restored"); render(); } else toast("That save code isn't valid.", true); };
+  var rs = $("reset"); if (rs) rs.onclick = function(){ if (confirm("Delete all progress and start over?")) { store.clear(); S = defaultState(); save(); render(); } };
+}
+function scrollLog(){ var b = $("blog"); if (b) b.scrollTop = b.scrollHeight; }
+
+/* ===================== URL / launch params ===================== */
+function parseParams(str){
+  str = (str || "").trim();
+  var i = str.search(/[?#]/); if (i >= 0 && !/^[^?=]*=/.test(str.slice(0, i))) str = str.slice(i);
+  str = str.replace(/^[^?]*\?/, "").replace(/^#/, "");
+  var out = {};
+  try {
+    var sp = new URLSearchParams(str.replace(/\s+/g, ""));
+    sp.forEach(function(v, k){ out[k.toLowerCase()] = v; });
+  } catch(e){}
+  // aliases
+  if (out.sleep !== undefined && out.sleep_h === undefined) out.sleep_h = out.sleep;
+  if (out.strength !== undefined && out.strength_min === undefined) out.strength_min = out.strength;
+  if (out.cardio !== undefined && out.cardio_min === undefined) out.cardio_min = out.cardio;
+  if (out.sport !== undefined && out.sport_min === undefined) out.sport_min = out.sport;
+  if (out.distance_km !== undefined && out.distance === undefined) out.distance = out.distance_km;
+  return out;
+}
+function hasAnyData(p){ return ["steps", "distance", "strength_min", "cardio_min", "sport_min", "sleep_h"].some(function(k){ return p[k] !== undefined && p[k] !== ""; }); }
+function handleLaunch(){
+  var p = {};
+  var qs = parseParams(location.search || "");
+  var hs = parseParams(location.hash || "");
+  Object.keys(qs).forEach(function(k){ p[k] = qs[k]; });
+  Object.keys(hs).forEach(function(k){ p[k] = hs[k]; });
+  var msgs = [];
+  if (p.save) { try { sessionStorage.setItem("fm_sess", "1"); } catch(e){} }
+  if (p.save) { if (importSave(decodeURIComponent(p.save))) msgs.push({m: "Progress loaded from save code"}); else msgs.push({m: "Save code in the link was invalid", bad: true}); }
+  var res = null;
+  if (hasAnyData(p)) {
+    var date = p.date && parseDate(p.date) ? p.date : today();
+    res = applyDay(Object.assign({}, p, {date: date, src: "shortcut"}));
+  }
+  // clean the URL so a reload doesn't re-apply (duplicates are rejected anyway)
+  try { if (location.search || location.hash) history.replaceState(null, "", location.pathname); } catch(e){}
+  return {msgs: msgs, res: res};
+}
+
+/* tabs */
+Array.prototype.forEach.call($("tabs").children, function(b){ b.onclick = function(){ tab = b.getAttribute("data-tab"); if (tab !== "battle" && battle && battle.over) battle = null; render(); window.scrollTo(0, 0); }; });
+
+var launch = handleLaunch();
+save();
+render();
+launch.msgs.forEach(function(x){ toast(x.m, x.bad); });
+if (launch.res) { tab = "monster"; render(); showNotes(launch.res); }
+
+/* test hooks */
+window.FG = { art: art, monArt: monArt, FORMS: FORMS, TYPE_NAMES: TYPE_NAMES, get state(){ return S; }, applyDay: applyDay, foodFor: foodFor, normalizeDay: normalizeDay, battleStats: battleStats, startBattle: startBattle, battleTurn: battleTurn, makeCPU: makeCPU, myScores: myScores, decideType: decideType, exportSave: exportSave, importSave: importSave, storageOK: function(){ return storageOK; }, render: render, setTab: function(t){ tab = t; render(); }, setBattle: function(b){ battle = b; }, getBattle: function(){ return battle; }, setMode: function(m){ battleMode = m; }, today: today, addDays: addDays };
+})();
+</script>
+</body>
+</html>
