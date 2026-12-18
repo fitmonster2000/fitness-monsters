@@ -530,7 +530,13 @@ function render(){
 function viewMonster(){
   var m = active();
   var h = '<h1>Fitness Monsters</h1>';
-  if (!latestDate()) h += '<div class="card"><h2>How to play</h2><p class="mut small">1. Once a day, check your steps, workout minutes and sleep on your Apple Watch or in the Health app.</p><p class="mut small">2. Tap <b>Log today</b> and type those numbers in.</p><p class="mut small">3. Your egg hatches, and your monster grows and evolves as you keep it up. Then battle and climb the leaderboard.</p><button class="full" data-go="log">Log today</button></div>';
+  if (!latestDate()) h += '<div class="card"><h2>Set up your Shortcut</h2><p class="mut small">Your monster is fed only by a Shortcut that reads Apple Health, so the numbers come from your iPhone and Watch.</p>' +
+    '<p class="mut small">1. Open the <b>Shortcuts</b> app, tap <b>+</b>, and name it <b>FitMonsters Today</b>.</p>' +
+    '<p class="mut small">2. Add <b>Find Health Samples</b> for <b>Steps</b>, today, then <b>Calculate Statistics</b> and choose Sum. Do the same for <b>Walking + Running Distance</b>.</p>' +
+    '<p class="mut small">3. Add <b>Find Health Samples</b> for <b>Workouts</b>, today. Use <b>Repeat with Each</b> to add each workout\'s minutes to Strength, Cardio or Sport.</p>' +
+    '<p class="mut small">4. Add <b>Find Health Samples</b> for <b>Sleep</b>, last night, keep the asleep time, and total it in hours.</p>' +
+    '<p class="mut small">5. Add <b>Open URLs</b> with this link, putting each result into its spot:<br><code>https://fitmonster2000.github.io/fitness-monsters/?date=[date]&amp;steps=[steps]&amp;distance=[distance]&amp;strength_min=[strength]&amp;cardio_min=[cardio]&amp;sport_min=[sport]&amp;sleep_h=[sleep]</code></p>' +
+    '<p class="mut small">6. Run it once a day. The first run asks to allow Health access. Each day counts once.</p></div>';
   h += '<div class="slots">';
   for (var i = 0; i < 3; i++) {
     var mm = S.monsters[i];
@@ -556,7 +562,7 @@ function viewMonster(){
   var cur = streakEndingAt(today());
   h += '<div class="card"><div class="row between"><div><b>🔥 ' + cur + '-day streak</b><div class="mut small">Best: ' + S.bestStreak + ' days</div></div><div style="text-align:right"><b>' + activeDates().length + '</b><div class="mut small">active days</div></div></div></div>';
   var last = latestDate();
-  if (last) { var dd = S.days[last]; h += '<div class="card"><h2>Last logged: ' + last + '</h2>' + dayLine(dd) + (S.days[today()] ? '' : '<button class="full" data-go="log" style="margin-top:10px">Log today</button>') + '</div>'; }
+  if (last) { var dd = S.days[last]; h += '<div class="card"><h2>Last logged: ' + last + '</h2>' + dayLine(dd) + '</div>'; }
 
   var hist = m.history.slice(-6).reverse();
   if (hist.length) { h += '<div class="card hist"><h2>Recent</h2>' + hist.map(function(e){ return '<div class="item"><span>' + esc(e.text) + '</span><span class="mut" style="white-space:nowrap">' + e.date + '</span></div>'; }).join("") + '</div>'; }
@@ -570,18 +576,13 @@ function dayLine(dd){
     '<div class="small" style="margin-top:6px">' + (f.active ? "✅ Active day" : "💤 Low activity") + (f.stepGoal ? " · 🎯 Step goal" : "") + (f.sleepGoal ? " · 😴 Sleep goal" : "") + (f.mistake ? ' · <span style="color:var(--bad)">care mistake</span>' : "") + '</div>';
 }
 function viewLog(){
-  var h = '<h1>Log today</h1><div class="card"><p class="mut small">Type in today\'s numbers from your Apple Watch or the Health app, then tap <b>Feed my monster</b>.</p>' +
-    '<label>Date</label><input type="date" id="f_date" value="' + today() + '">' +
-    '<div class="grid2"><div><label>Steps</label><input type="number" inputmode="numeric" id="f_steps" placeholder="8000"></div>' +
-    '<div><label>Distance (km), optional</label><input type="number" inputmode="decimal" step="0.1" id="f_distance" placeholder="6.0"></div>' +
-    '<div><label>Gym / strength (min)</label><input type="number" inputmode="numeric" id="f_strength" placeholder="45"></div>' +
-    '<div><label>Cardio (min)</label><input type="number" inputmode="numeric" id="f_cardio" placeholder="0"></div>' +
-    '<div><label>Sport, e.g. pickleball (min)</label><input type="number" inputmode="numeric" id="f_sport" placeholder="60"></div>' +
-    '<div><label>Sleep last night (hours)</label><input type="number" inputmode="decimal" step="0.1" id="f_sleep" placeholder="7.5"></div></div>' +
-    '<button class="full" id="manualApply" style="margin-top:12px">Feed my monster</button>' +
-    '<p class="mut small">Leave anything you didn\'t do blank. Each day counts once. Walking, gym work, pickleball and sleep all count.</p></div>';
-  h += '<details class="card"><summary class="mut small">Optional: paste data from a Shortcut</summary><p class="mut small">If you use a Shortcut that copies your Health data, paste it here, e.g.<br><code>date=2026-12-18&amp;steps=8000&amp;distance=6.1&amp;strength_min=45&amp;cardio_min=0&amp;sport_min=60&amp;sleep_h=7.5</code></p>' +
-    '<textarea id="pasteBox" placeholder="Paste summary here"></textarea><button class="full" id="pasteApply" style="margin-top:8px">Apply pasted data</button></details>';
+  var h = '<h1>Health sync</h1>' + '<div class="card"><h2>Set up your Shortcut</h2><p class="mut small">Your monster is fed only by a Shortcut that reads Apple Health, so the numbers come from your iPhone and Watch.</p>' +
+    '<p class="mut small">1. Open the <b>Shortcuts</b> app, tap <b>+</b>, and name it <b>FitMonsters Today</b>.</p>' +
+    '<p class="mut small">2. Add <b>Find Health Samples</b> for <b>Steps</b>, today, then <b>Calculate Statistics</b> and choose Sum. Do the same for <b>Walking + Running Distance</b>.</p>' +
+    '<p class="mut small">3. Add <b>Find Health Samples</b> for <b>Workouts</b>, today. Use <b>Repeat with Each</b> to add each workout\'s minutes to Strength, Cardio or Sport.</p>' +
+    '<p class="mut small">4. Add <b>Find Health Samples</b> for <b>Sleep</b>, last night, keep the asleep time, and total it in hours.</p>' +
+    '<p class="mut small">5. Add <b>Open URLs</b> with this link, putting each result into its spot:<br><code>https://fitmonster2000.github.io/fitness-monsters/?date=[date]&amp;steps=[steps]&amp;distance=[distance]&amp;strength_min=[strength]&amp;cardio_min=[cardio]&amp;sport_min=[sport]&amp;sleep_h=[sleep]</code></p>' +
+    '<p class="mut small">6. Run it once a day. The first run asks to allow Health access. Each day counts once.</p></div>';
   var ks = Object.keys(S.days).sort().reverse().slice(0, 14);
   h += '<div class="card hist"><h2>History</h2>' + (ks.length ? ks.map(function(k){ var d = S.days[k]; return '<div class="item"><span>' + k + (d.missed ? ' <span class="mut">missed</span>' : "") + '</span><span class="mut">' + (d.missed ? "—" : d.steps + " steps · " + (d.sleep_h === null ? "–" : d.sleep_h + "h") + (d.food.active ? " · active" : "")) + '</span></div>'; }).join("") : '<div class="mut small">Nothing yet.</div>') + '</div>';
   return h;
